@@ -36,15 +36,18 @@ else:
     first=os.environ["SONA_FIRST_KEY"]
 model=ChatterboxTurboTTS.from_pretrained(device="cuda")
 
-@spaces.GPU(duration=55)
-def synthesize(voice_id, clip, text):
+def duration(voice_id, clip, lines):
+    return min(100, 19 + sum(len(x) for x in lines)//15 + len(lines)*2)
+
+@spaces.GPU(duration=duration)
+def synthesize(voice_id, clip, lines):
     with torch.inference_mode(), tempfile.NamedTemporaryFile(suffix=".wav") as f:
         f.write(clip)
         f.flush()
         model.prepare_conditionals(f.name,exaggeration=0.0)
-        audio=[]
-        for i,part in enumerate(text.split("[pause]")):
-            if i: audio.append(np.zeros(model.sr//2,dtype="float32"))
+        results=[]
+        for part in lines:
+            audio=[]
             while part.strip():
                 cut=len(part)
                 if cut>220:
@@ -53,9 +56,10 @@ def synthesize(voice_id, clip, text):
                     cut=cut+1 if cut>=0 else 220
                 line,part=part[:cut].strip(),part[cut:]
                 if line: audio.append(model.generate(line).detach().cpu().numpy().reshape(-1))
-        output=io.BytesIO()
-        sf.write(output,np.concatenate(audio),model.sr,format="WAV",subtype="PCM_16")
-        return output.getvalue()
+            output=io.BytesIO()
+            sf.write(output,np.concatenate(audio),model.sr,format="WAV",subtype="PCM_16")
+            results.append(output.getvalue())
+        return results
 
 directory=tempfile.mkdtemp(prefix="sona-")
 studio=create_app(directory,synthesize,lambda:None,owner,first,verified_hashes=bool(pair))

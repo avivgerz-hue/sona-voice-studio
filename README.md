@@ -35,8 +35,16 @@ curl "$SONA_URL/v1/speech" \
 
 WAV or MP3 bytes are returned. Keep requests short. Repeating the same line reuses the saved take, and speed changes reuse audio. Requests are serialized. Retry HTTP 429 with backoff. The default limit is 30 requests per minute per key.
 
+## Saving free quota
+
+Separate reusable lines with `[pause]`. For example, generate `Keep going! [pause] Two more reps! [pause] Rest now.` once. Later, `Two more reps! [pause] Keep going!` can play using the same voice without a model call. Speed and format changes also reuse saved speech. Preserve punctuation and capitalization. Check response header X-Sona-Source for saved, fish or gpu.
+
+The optional JSON field engine accepts auto (default), saved (responds 409 for missing lines without inference), gpu or fish. All routes check saved audio first. Auto batches distinct missing lines into one ZeroGPU job when Fish is unavailable. Use short scripts. Cache returned audio on your own secure backend for reuse even after the Space sleeps or restarts.
+
+For development only, open API keys → Fish Audio Free. Connect a Fish developer key with no balance or auto-recharge and confirm permission to share the reference audio, its transcript and requested lines. Create a voice with a matching transcript of a 6–30 second recording. The server requests only s3-pro-free and never retries with a paid model. Fish fair-use limits apply. A manually connected key is held in server memory until disconnected or restarted. An optional FISH_API_KEY Space secret is reloaded on each restart. Leave Fish disconnected to keep all audio on the Space.
+
 ## Limits
 
 Free GPU time is shared and subject to queues, sleep and quotas. Download important audio. The cloud workspace uses temporary storage. Restarts clear voice references, scripts, generated files and additional API keys. The first key and password remain configured in Space settings. Only use permitted voices and disclose AI-generated speech. [ZeroGPU documentation](https://huggingface.co/docs/hub/spaces-zerogpu) · [Chatterbox Turbo](https://huggingface.co/ResembleAI/chatterbox-turbo)
 
-Run python test_server.py with NumPy, Flask and FFmpeg for the API contract test. The test substitutes a synthetic signal for the model.
+Run python test_server.py with NumPy, Flask, requests, msgpack and FFmpeg for the API contract test. The test substitutes a synthetic signal for the model and mocks Fish responses.

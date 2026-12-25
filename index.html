@@ -59,6 +59,7 @@ dialog pre{overflow:auto;max-width:100%;padding:14px;background:#0d1014;border-r
 #keylist .row{border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 dialog p{font-size:14px;color:#b8bfca}
 @media(max-width:620px){nav button{font-size:12px}nav button svg{display:none}dialog{padding:18px}}
+#route{max-width:60%;font-size:14px}#transcript{font-size:14px;min-height:70px;border:1px solid var(--line);border-radius:8px}#engineHint{display:block;color:var(--mint)}#fishSettings{border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;color:var(--mint)}#fishSettings form{margin-top:12px}#fishSettings a{display:inline;padding:0;color:var(--mint)}
 </style>
 <body><header><div class="wrap"><div class="logo"><i data-i="brand"></i>Sona</div><nav><button class="on" data-page="Studio"><i data-i="sliders"></i>Studio</button><button data-page="Voices"><i data-i="mic"></i>Voices</button><button data-page="History"><i data-i="clock"></i>History</button><button id="manage">API keys</button></nav><div class="local">Cloud studio</div></div></header>
 <main class="wrap"><div class="hero"><canvas id="ribbon"></canvas><h1>Voice studio</h1><p id="subtitle">Clone your voice and turn text into speech.</p></div>
@@ -68,17 +69,24 @@ dialog p{font-size:14px;color:#b8bfca}
 <div id="upload"><input type="file" id="file" accept="audio/*,.m4a,.flac,.webm" hidden>
 <button class="drop" id="drop"><span class="bubble"><i data-i="cloud"></i></span>Drop audio or click to browse<small>WAV, MP3, M4A, FLAC · Up to 24 MB</small></button></div>
 <div id="record" hidden><div class="row space"><small>Read aloud at your natural pace</small><button class="subtle" id="shuffle"><i data-i="refresh"></i>New text</button></div><p id="prompt"></p><canvas id="meter" hidden></canvas><button class="secondary" id="rec">Start recording</button></div>
-<div id="review" hidden><audio id="preview" controls></audio><input id="name" maxlength="48" placeholder="Voice name" aria-label="Voice name"><label><input id="consent" type="checkbox"> This is my voice or I have permission to clone it.</label><div class="row"><button id="reset">Discard</button><button class="secondary" id="clone">Create voice</button></div></div>
+<div id="review" hidden><audio id="preview" controls></audio><input id="name" maxlength="48" placeholder="Voice name" aria-label="Voice name"><label for="transcript">Exact words in this recording · optional for ZeroGPU</label><textarea id="transcript" rows="2" maxlength="1500" placeholder="For Fish Audio, enter the words spoken in the clip (6–30 seconds)."></textarea><label><input id="consent" type="checkbox"> This is my voice or I have permission to clone it.</label><div class="row"><button id="reset">Discard</button><button class="secondary" id="clone">Create voice</button></div></div>
 <div id="selected" hidden><select id="voices" aria-label="Saved voice"></select><audio controls id="sample"></audio><button class="secondary" id="another">Add another voice</button></div>
 <div class="hint"><i data-i="bulb"></i><span id="tip">For best results, use 10 seconds of clear speech from one person, without music or background noise.</span></div>
 <p role="alert" id="msg"></p></article>
 <article><div class="row space"><h2><i data-i="text"></i>Script</h2><button class="subtle" id="example"><i data-i="spark"></i>Try an example</button></div>
 <div class="editor"><textarea id="script" maxlength="2000" aria-label="Script" placeholder="Type or paste what you want your voice to say…"></textarea><div class="row space"><button class="subtle" id="pause"><i data-i="pause"></i>Add pause</button><small id="count"></small></div></div>
 <div class="row space"><span class="row"><i data-i="speed"></i>Speed</span><input aria-label="Speech speed" type="range" id="speed" min=".75" max="1.30" value="1" step=".05"><output id="rate">1.00×</output></div>
+<div><div class="row space"><label for="route">Free engine</label><select id="route"><option value="auto">Auto · save quota</option><option value="saved">Saved audio only</option><option value="gpu">ZeroGPU only</option><option value="fish">Fish Free only</option></select></div><small id="engineHint"></small></div>
 <button class="primary" id="generate"><i data-i="wave"></i>Generate speech</button><small id="progress" role="status" hidden></small></article></div>
 <section><div class="row space"><h2 id="heading">Recent generations</h2><button class="subtle" id="all">View all <i data-i="arrow"></i></button></div><div id="list"></div></section></main>
 <dialog id="auth"><form id="login"><h2>Sign in to Sona</h2><p>Enter your private owner secret to access your cloud studio.</p><input required type="password" id="secret" placeholder="Owner secret" autocomplete="current-password"><small id="issue" role="alert"></small><button class="primary">Open studio</button></form></dialog>
 <dialog id="keys"><div class="stack"><div class="row space"><h2>API keys</h2><button id="done">Close</button></div>
+<details id="fishSettings"><summary id="fishLabel">Fish Audio Free</summary>
+<form id="provider"><p>For testing only. Use a separate <a href="https://fish.audio/app/developers/get-started/" target="_blank" rel="noopener noreferrer">Fish developer key ↗</a> with no paid balance or auto-recharge. Only s3-pro-free is requested. Fair-use limits apply.</p>
+<input type="password" id="fishKey" placeholder="Fish Audio API key" autocomplete="off" aria-label="Fish Audio API key">
+<label><input type="checkbox" id="permit"> Allow sending the selected clip, transcript and new lines to Fish Audio for development. Auto uses ZeroGPU if Fish is unavailable.</label>
+<small>The key stays in server memory until disconnected or restarted. Create a voice with a transcript for Fish Audio.</small>
+<div class="row"><button class="secondary">Connect</button><button type="button" id="disconnect">Disconnect</button></div><small id="providerMsg" role="status"></small></form></details>
 <p>Use your first key from the private access file or create another for your server. Rotate the first key in Space secrets. Extra keys last until revoked or the Space restarts. Keep keys out of browser and mobile code.</p>
 <form id="newkey"><div class="row"><input id="keyname" required placeholder="App name" maxlength="50"><button class="primary" style="width:160px">Create key</button></div></form>
 <div id="reveal" hidden><p class="accent">Copy now. This key is shown only once.</p><div class="row"><input readonly id="token"><button id="copy">Copy</button></div></div>
@@ -125,7 +133,8 @@ function panel(m){
  for(let k of ['record','upload','review','selected'])show(k,k==m)
  for(let k of ['record','upload'])$(k+'Tab').classList.toggle('on',k==m)
  document.querySelector('.tabs').hidden=['review','selected'].includes(m)
- $('tip').textContent=m=='selected'?'Temporary cloud storage. Download your audio before the Space restarts. Write scripts in English.':m=='review'?'Sona uses up to 10 seconds of speech from the first two minutes. Only that clip and its profile are saved.':'For best results, use 10 seconds of clear speech from one person, without music or background noise.'
+ $('tip').textContent=m=='selected'?'Use Add pause between reusable lines. Download your takes before the Space restarts.':m=='review'?'Check the transcript against your audio. Leave it empty to use a 10-second excerpt on ZeroGPU.':'For best results, use 10 seconds of clear speech from one person, without music or background noise.'
+ hint()
  $('msg').textContent=''
  $('sample').pause();$('preview').pause()
  if(m!='review'){URL.revokeObjectURL($('preview').src);$('preview').removeAttribute('src');clip=null}
@@ -143,6 +152,7 @@ $('drop').ondragleave=()=>$('drop').classList.remove('over')
 $('drop').ondrop=e=>{e.preventDefault();$('drop').ondragleave();review(e.dataTransfer.files[0])}
 function review(blob){
  if(!blob)return
+ $('transcript').value=blob.name?'':$('prompt').textContent
  if(blob.size>25165824)return error('Choose a file smaller than 24 MB.')
  clip=blob;$('preview').src=URL.createObjectURL(blob);$('name').value=blob.name?.replace(/\.[^.]+$/,'')||'My voice';$('consent').checked=false;panel('review')
 }
@@ -198,6 +208,10 @@ async function run(op,fields){
  finally{busy=false;clearInterval(poll);show('progress',false);document.querySelectorAll('button,textarea,input,select').forEach(e=>e.disabled=false)}
  if(obj){
  await load()
+ if(op=='take'&&!obj.reused){
+ $('progress').textContent=({saved:'Saved audio only',gpu:'ZeroGPU',fish:'Fish Audio Free'})[obj.source]+' · '+obj.generated+' new · '+obj.saved+' reused'
+ show('progress',true);refreshEngine()
+ }
  if(obj.reused){
  const el=data.find(x=>x.id===obj.id)
  data=[el,...data.filter(x=>x.id!==obj.id)];render()
@@ -207,11 +221,11 @@ async function run(op,fields){
  else $('list').scrollIntoView({block:'nearest',behavior:'smooth'})
  }
 }
-$('clone').onclick=()=>run('voice',{clip,name:$('name').value,consent:$('consent').checked?'yes':'no'})
+$('clone').onclick=()=>run('voice',{clip,name:$('name').value,transcript:$('transcript').value,consent:$('consent').checked?'yes':'no'})
 $('generate').onclick=()=>{
  if(mode!='selected')return error(mode=='review'?'Create this voice first.':'Upload a clip, record yourself, or choose a saved voice first.')
  if(!$('script').value.trim()){$('script').focus();return error('Add your script before generating speech.')}
- run('take',{id:active,script:$('script').value,speed:$('speed').value})
+ run('take',{id:active,script:$('script').value,speed:$('speed').value,engine:$('route').value})
 }
 function navigate(p){
  page=p;let studio=p=='Studio'
@@ -264,7 +278,7 @@ async function start(){
 $('auth').oncancel=e=>e.preventDefault()
 $('login').onsubmit=async e=>{
  e.preventDefault()
- try{await post('login',{secret:$('secret').value});$('secret').value='';$('auth').close();await start()}
+ try{await post('login',{secret:$('secret').value});$('secret').value='';$('auth').close();await start();await refreshEngine()}
  catch(err){$('issue').textContent=err.message}
 }
 $('manage').onclick=async()=>{
@@ -297,8 +311,32 @@ async function copy(s){try{await navigator.clipboard.writeText(s);$('keymsg').te
 $('copy').onclick=()=>copy($('token').value)
 $('copycode').onclick=()=>copy($('snippet').textContent)
 $('done').onclick=()=>$('keys').close()
-$('keys').onclose=()=>{$('token').value='';show('reveal',false);$('keymsg').textContent=''}
+$('keys').onclose=()=>{$('token').value='';$('fishKey').value='';show('reveal',false);$('keymsg').textContent=''}
 $('signout').onclick=async()=>{await post('logout',{});location.reload()}
-start()
+let engine={connected:false}
+function hint(){
+ const hasText=mode=='selected'&&data.some(v=>v.id==active&&v.transcript)
+ const canFish=hasText&&engine.connected
+ $('engineHint').textContent=({saved:'No generation. Only previously saved lines will play.',gpu:'Saved lines first, then ZeroGPU.',fish:canFish?'Saved lines first, then Fish Free.':engine.connected?'Create a voice with a transcript.':'Connect Fish Audio under API keys.',auto:canFish?'Saved lines → Fish Free → ZeroGPU':engine.connected?'Saved lines → ZeroGPU · Add a transcript for Fish Free.':'Saved lines → ZeroGPU · Add Fish Free under API keys.'})[$('route').value]
+}
+$('route').onchange=hint
+async function refreshEngine(){
+ const r=await fetch('/engine');if(!r.ok)return
+ engine=await r.json();hint()
+ $('fishLabel').textContent='Fish Audio Free · '+(engine.connected?'Key configured':'Connect')
+ show('disconnect',engine.connected)
+ $('providerMsg').textContent=engine.notice||''
+}
+async function provider(disconnect){
+ try{
+ if(!disconnect&&!$('fishKey').value.trim())throw Error('Enter a Fish Audio developer key.')
+ await post('provider',{key:disconnect?'':$('fishKey').value,allow:$('permit').checked?'yes':'no'})
+ $('fishKey').value='';$('permit').checked=false;await refreshEngine()
+ $('providerMsg').textContent=disconnect?'Disconnected.':'Key stored. The first new line with a transcript will test it.'
+ }catch(e){$('providerMsg').textContent=e.message}
+}
+$('provider').onsubmit=e=>{e.preventDefault();provider(false)}
+$('disconnect').onclick=()=>provider(true)
+start().then(refreshEngine)
 </script></body></html>
 
