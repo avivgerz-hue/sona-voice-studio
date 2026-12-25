@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sona · Voice studio</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--bg:#0d0f13;--panel:#16191f;--line:#2a2e36;--muted:#a1a9b7;--mint:#78f3d0}
+body{margin:0;background:var(--bg);color:#f5f6fa;font:15px/1.5 "Segoe UI",sans-serif}
+header{border-bottom:1px solid #252831;background:#111318}
+.wrap{width:min(1140px,91%);margin:auto}
+header .wrap,.row,button,a,.tabs,nav,.logo,.local{display:flex;align-items:center;gap:10px}
+header .wrap{height:74px;justify-content:space-between}
+.logo{font-size:26px;font-weight:700;letter-spacing:-1.3px}.logo svg{width:37px;height:37px;color:var(--mint)}
+button,input,textarea,select,a{font:inherit;color:inherit}
+button,a{cursor:pointer;background:transparent;border:none;text-decoration:none;padding:9px 13px;border-radius:9px;font-weight:550;font-size:14px;justify-content:center;transition:background .16s,color .16s}
+button:hover,a:hover{background:#ffffff0b;color:white}button:disabled{opacity:.52;cursor:wait}
+nav{height:100%;gap:25px}nav button{height:100%;border-radius:0;color:var(--muted);padding:0 10px;border-bottom:2px solid transparent}nav .on{border-color:var(--mint);color:var(--mint)}
+svg{width:18px;height:18px;flex-shrink:0;vertical-align:middle}
+.local,small,.muted,label{color:var(--muted);font-size:13px}.local:before{content:"";width:7px;height:7px;background:var(--mint);border-radius:50%;box-shadow:0 0 10px #78f3d060}
+.hero{height:185px;position:relative;display:flex;flex-direction:column;justify-content:center;isolation:isolate}
+h1,h2,p{margin:0}h1{font-size:clamp(36px,4vw,48px);letter-spacing:-2px;line-height:1.2;font-weight:630}
+.hero p{color:#afb6c4;margin-top:10px;font-size:16px}
+#ribbon{position:absolute;right:0;width:58%;height:100%;z-index:-1}
+.grid{display:grid;grid-template-columns: .9fr 1.15fr;gap:22px}
+article,.item{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:26px;min-width:0}
+article{display:flex;flex-direction:column;gap:20px}
+h2{font-size:20px;font-weight:600;letter-spacing:-.55px;display:flex;gap:11px;align-items:center}
+h2 svg{color:var(--mint);width:22px;height:22px}
+.space{justify-content:space-between}
+.tabs{background:#0e1015;padding:4px;gap:4px;border-radius:11px}.tabs button{flex:1;color:var(--muted)}.tabs .on{background:#292e37;color:white;box-shadow:0 1px 5px #0003}
+.drop{width:100%;height:192px;flex-direction:column;gap:5px;border:1.5px dashed #46565a;border-radius:14px;background:linear-gradient(120deg,#1b2528,#171d23);font-size:16px}
+.drop:hover,.over{border-color:var(--mint);background:#1b2b2c}
+.drop svg{width:29px;height:29px}.bubble{display:grid;place-items:center;width:57px;height:57px;border-radius:50%;background:#233b3a;color:var(--mint);margin-bottom:9px}
+.drop small{font-weight:400}.hint{display:flex;align-items:flex-start;gap:9px;font-size:14px;color:#aab1bf;line-height:1.6}.hint svg{margin-top:3px}
+.editor{display:flex;flex:1;flex-direction:column;background:#101217;border:1px solid #30343e;border-radius:12px;overflow:hidden}.editor:focus-within,input:focus,select:focus{border-color:var(--mint)}
+textarea,input,select{background:#101217;padding:11px 13px;border:1px solid #333842;border-radius:9px;width:100%;outline-color:var(--mint)}
+textarea{border:none;outline:0;resize:vertical;min-height:145px;flex:1;font-size:17px;line-height:1.65;padding:17px}
+textarea::placeholder{color:#818997}.editor .row{padding:10px 13px}
+.subtle{color:#bac2ce;font-size:13px;padding:5px 7px}.subtle svg{width:16px}
+.primary,.secondary{width:100%;padding:14px;font-size:15px;font-weight:650;background:var(--mint);color:#09221e;border-radius:11px}.primary:hover{color:#09221e;background:#a0ffe2}
+.secondary{background:#292f39;color:white}.secondary:hover{background:#363e4b}
+input[type=range]{accent-color:var(--mint);width:45%;padding:0;cursor:pointer}
+output{color:var(--mint);font-variant-numeric:tabular-nums}
+#record,#review,#selected{display:grid;gap:13px}
+#prompt{font-size:17px;line-height:1.6}
+audio{width:100%;height:41px}input[type=checkbox]{width:auto;accent-color:var(--mint)}
+section{margin:32px 0 50px}.item{margin-top:14px;display:flex;align-items:center;gap:16px;padding:18px;border-radius:13px}
+.info{flex:1;min-width:0}.info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item audio{max-width:320px}.item .row{gap:2px}
+.empty{margin-top:16px;padding:27px 12px;border:1px solid var(--line);border-radius:15px;text-align:center;color:var(--muted);font-size:14px}
+.empty svg{margin-right:9px}.accent{color:var(--mint)}
+#msg{color:#ffb6a8}#msg:empty{display:none}
+#meter{width:100%;height:48px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}#ribbon{width:45%;opacity:.6}.item{flex-wrap:wrap}.item audio{order:3;max-width:none}.hero p{max-width:55%}}
+@media(max-width:620px){header .wrap{height:auto;flex-wrap:wrap;padding-top:12px}nav{order:3;width:100%;gap:0;justify-content:space-between;height:50px}nav button{padding:0 4px;gap:6px}.hero{height:158px}.hero p{font-size:14px;max-width:66%}#ribbon{width:38%}article{padding:18px;gap:16px}.tabs button{padding:9px 6px}.item .info{flex-basis:100%}.item{gap:9px}.drop{height:168px}.editor .row{padding:8px}.subtle{padding:5px 3px}}
+
+dialog{background:var(--panel);color:white;border:1px solid #39404b;border-radius:20px;padding:26px;width:min(560px,95vw)}
+dialog::backdrop{background:#070910df;backdrop-filter:blur(10px)}
+dialog form,dialog .stack{display:grid;gap:16px;min-width:0}
+dialog pre{overflow:auto;max-width:100%;padding:14px;background:#0d1014;border-radius:10px;font-size:12px}
+#keylist .row{border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+dialog p{font-size:14px;color:#b8bfca}
+@media(max-width:620px){nav button{font-size:12px}nav button svg{display:none}dialog{padding:18px}}
+</style>
+<body><header><div class="wrap"><div class="logo"><i data-i="brand"></i>Sona</div><nav><button class="on" data-page="Studio"><i data-i="sliders"></i>Studio</button><button data-page="Voices"><i data-i="mic"></i>Voices</button><button data-page="History"><i data-i="clock"></i>History</button><button id="manage">API keys</button></nav><div class="local">Cloud studio</div></div></header>
+<main class="wrap"><div class="hero"><canvas id="ribbon"></canvas><h1>Voice studio</h1><p id="subtitle">Clone your voice and turn text into speech.</p></div>
+<div class="grid" id="studio">
+<article><div class="row space"><h2><i data-i="wave"></i>Voice source</h2><button class="subtle" id="saved"><i data-i="folder"></i>My voices</button></div>
+<div class="tabs"><button class="on" id="uploadTab"><i data-i="upload"></i>Upload</button><button id="recordTab"><i data-i="mic"></i>Record</button></div>
+<div id="upload"><input type="file" id="file" accept="audio/*,.m4a,.flac,.webm" hidden>
+<button class="drop" id="drop"><span class="bubble"><i data-i="cloud"></i></span>Drop audio or click to browse<small>WAV, MP3, M4A, FLAC · Up to 24 MB</small></button></div>
+<div id="record" hidden><div class="row space"><small>Read aloud at your natural pace</small><button class="subtle" id="shuffle"><i data-i="refresh"></i>New text</button></div><p id="prompt"></p><canvas id="meter" hidden></canvas><button class="secondary" id="rec">Start recording</button></div>
+<div id="review" hidden><audio id="preview" controls></audio><input id="name" maxlength="48" placeholder="Voice name" aria-label="Voice name"><label><input id="consent" type="checkbox"> This is my voice or I have permission to clone it.</label><div class="row"><button id="reset">Discard</button><button class="secondary" id="clone">Create voice</button></div></div>
+<div id="selected" hidden><select id="voices" aria-label="Saved voice"></select><audio controls id="sample"></audio><button class="secondary" id="another">Add another voice</button></div>
+<div class="hint"><i data-i="bulb"></i><span id="tip">For best results, use 10 seconds of clear speech from one person, without music or background noise.</span></div>
+<p role="alert" id="msg"></p></article>
+<article><div class="row space"><h2><i data-i="text"></i>Script</h2><button class="subtle" id="example"><i data-i="spark"></i>Try an example</button></div>
+<div class="editor"><textarea id="script" maxlength="2000" aria-label="Script" placeholder="Type or paste what you want your voice to say…"></textarea><div class="row space"><button class="subtle" id="pause"><i data-i="pause"></i>Add pause</button><small id="count"></small></div></div>
+<div class="row space"><span class="row"><i data-i="speed"></i>Speed</span><input aria-label="Speech speed" type="range" id="speed" min=".75" max="1.30" value="1" step=".05"><output id="rate">1.00×</output></div>
+<button class="primary" id="generate"><i data-i="wave"></i>Generate speech</button><small id="progress" role="status" hidden></small></article></div>
+<section><div class="row space"><h2 id="heading">Recent generations</h2><button class="subtle" id="all">View all <i data-i="arrow"></i></button></div><div id="list"></div></section></main>
+<dialog id="auth"><form id="login"><h2>Sign in to Sona</h2><p>Enter your private owner secret to access your cloud studio.</p><input required type="password" id="secret" placeholder="Owner secret" autocomplete="current-password"><small id="issue" role="alert"></small><button class="primary">Open studio</button></form></dialog>
+<dialog id="keys"><div class="stack"><div class="row space"><h2>API keys</h2><button id="done">Close</button></div>
+<p>Use your first key from the private access file or create another for your server. Rotate the first key in Space secrets. Extra keys last until revoked or the Space restarts. Keep keys out of browser and mobile code.</p>
+<form id="newkey"><div class="row"><input id="keyname" required placeholder="App name" maxlength="50"><button class="primary" style="width:160px">Create key</button></div></form>
+<div id="reveal" hidden><p class="accent">Copy now. This key is shown only once.</p><div class="row"><input readonly id="token"><button id="copy">Copy</button></div></div>
+<div id="keylist"></div><h2>Connect your app</h2><select id="apiVoice" aria-label="Voice ID"></select><pre id="snippet"></pre>
+<div class="row space"><button id="copycode">Copy example</button><button id="signout">Sign out</button></div><small id="keymsg" role="alert"></small></div></dialog>
+<script>
+const $=s=>document.getElementById(s),icons={
+brand:'M2 10v4m4-8v12M10 3v18m4-14v10m4-12v14m4-10v6',
+wave:'M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4',
+sliders:'M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 1 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3m-4 0h8',
+clock:'M3 12a9 9 0 1 0 2-6L3 8m0-5v5h5m4-1v6l3 2',
+folder:'M3 5h7l2 2h9v13H3Z',upload:'M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5',
+cloud:'M6 17a5 5 0 0 1 0-10 6.5 6.5 0 0 1 12 2 4 4 0 0 1 0 8m-6 4V10m-4 4 4-4 4 4',
+bulb:'M9 18c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9Zm1 4h4',
+refresh:'M3 10a9 9 0 0 1 16-4l2 3m0-6v6h-6m6 5a9 9 0 0 1-16 4l-2-3m0 6v-6h6',
+text:'M4 7V4h16v3m-8-3v16m-4 0h8',spark:'M10 3Q10 12 2 13q8 1 8 9 1-8 9-9-8-1-9-10ZM19 2v6m-3-3h6',
+pause:'M8 5v14m8-14v14',speed:'M4 19a10 10 0 1 1 16 0ZM12 14l5-6',arrow:'M3 12h17m-6-6 6 6-6 6',
+trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7'}
+const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(k=='brand'?2.9:1.75)+'" aria-hidden="true"><path d="'+icons[k]+'"/></svg>'
+document.querySelectorAll('[data-i]').forEach(i=>i.outerHTML=icon(i.dataset.i))
+function draw(){
+ const c=$('ribbon'),w=c.width=c.clientWidth*2,h=c.height=c.clientHeight*2,g=c.getContext('2d')
+ let grad=g.createLinearGradient(0,0,w,0)
+ ;['#50e5ff00','#55c4ff','#827bff','#52e5ff','#76ffcc','#74edff00'].forEach((col,i)=>grad.addColorStop(i/5,col))
+ g.strokeStyle=grad
+ for(let j=0;j<90;j++){
+ let t=j/89;g.beginPath();g.globalAlpha=.22+.24*Math.pow(Math.cos(t*Math.PI*3),8);g.lineWidth=1.35
+ for(let x=0;x<=w;x+=2){
+ let u=x/w,b=(p,d)=>Math.exp(-(((u-p)/d)**2))
+ let y=h*(.5+(.08*b(.22,.12)+.345*b(.53,.19)+.2*b(.78,.12))*Math.sin(u*23-1.6+t*(2.5+1.6*Math.cos(u*11)))*(.7+.3*Math.cos(t*6.28))+.065*Math.sin(u*13+t*5)*Math.sin(u*3.14))
+ g.lineTo(x,y)}
+ g.stroke()}
+}
+draw();window.onresize=draw
+let page='Studio',mode='upload',data=[],clip,active='',busy=false,rec,stream,timer,context,idx=0
+const prompts=['The first light of morning slipped through the curtains. I opened the window, took a deep breath, and wondered what the day would bring.','Have you ever missed a train by just a few seconds? I did last Friday, and that was how I met my closest friend.','We turned the corner and saw the ocean. For a moment, everyone stood still. Then someone shouted, “Last one in buys lunch!”']
+$('prompt').textContent=prompts[0]
+$('shuffle').onclick=()=>$('prompt').textContent=prompts[++idx%prompts.length]
+function show(id,on){$(id).hidden=!on}
+function panel(m){
+ if(rec?.state=='recording'||busy)return
+ mode=m
+ for(let k of ['record','upload','review','selected'])show(k,k==m)
+ for(let k of ['record','upload'])$(k+'Tab').classList.toggle('on',k==m)
+ document.querySelector('.tabs').hidden=['review','selected'].includes(m)
+ $('tip').textContent=m=='selected'?'Temporary cloud storage. Download your audio before the Space restarts. Write scripts in English.':m=='review'?'Sona uses up to 10 seconds of speech from the first two minutes. Only that clip and its profile are saved.':'For best results, use 10 seconds of clear speech from one person, without music or background noise.'
+ $('msg').textContent=''
+ $('sample').pause();$('preview').pause()
+ if(m!='review'){URL.revokeObjectURL($('preview').src);$('preview').removeAttribute('src');clip=null}
+}
+function selectVoice(id){
+ active=id;$('voices').value=id;$('sample').src='/audio/'+id+'.wav';panel('selected')
+}
+$('voices').onchange=e=>selectVoice(e.target.value)
+$('uploadTab').onclick=$('another').onclick=$('reset').onclick=()=>panel('upload')
+$('recordTab').onclick=()=>panel('record')
+$('drop').onclick=()=>$('file').click()
+$('file').onchange=e=>{review(e.target.files[0]);e.target.value=''}
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')}
+$('drop').ondragleave=()=>$('drop').classList.remove('over')
+$('drop').ondrop=e=>{e.preventDefault();$('drop').ondragleave();review(e.dataTransfer.files[0])}
+function review(blob){
+ if(!blob)return
+ if(blob.size>25165824)return error('Choose a file smaller than 24 MB.')
+ clip=blob;$('preview').src=URL.createObjectURL(blob);$('name').value=blob.name?.replace(/\.[^.]+$/,'')||'My voice';$('consent').checked=false;panel('review')
+}
+function error(s){$('msg').textContent=s;$('msg').scrollIntoView({block:'nearest'})}
+$('rec').onclick=async()=>{
+ if(rec?.state=='recording'){rec.stop();return}
+ try{
+ $('rec').disabled=true
+ stream=await navigator.mediaDevices.getUserMedia({audio:true})
+ const chunks=[];rec=new MediaRecorder(stream)
+ rec.ondataavailable=e=>chunks.push(e.data)
+ rec.onstop=()=>{
+ clearInterval(timer);stream.getTracks().forEach(t=>t.stop());context?.close()
+ $('rec').textContent='Start recording';show('meter',false);recordLock(false)
+ review(new Blob(chunks,{type:rec.mimeType}))}
+ context=new AudioContext()
+ const meter=context.createAnalyser();context.createMediaStreamSource(stream).connect(meter)
+ meter.fftSize=1024
+ let samples=new Uint8Array(1024),c=$('meter'),g=c.getContext('2d')
+ c.width=640;c.height=76;show('meter',true)
+ function frame(){
+ if(rec.state!='recording')return
+ meter.getByteTimeDomainData(samples);g.clearRect(0,0,640,76);g.fillStyle='#78f3d0'
+ for(let i=0;i<128;i++){let h=Math.min(76,2+Math.abs(samples[i*8]-128)*2);g.fillRect(i*5,38-h/2,3,h)}
+ requestAnimationFrame(frame)}
+ rec.start();recordLock(true);frame();let start=Date.now()
+ const tick=()=>{let n=(Date.now()-start)/1000;$('rec').textContent='Stop recording · '+n.toFixed(1)+'s';if(n>=30&&rec.state=='recording')rec.stop()}
+ tick();timer=setInterval(tick,100)
+ }catch(e){stream?.getTracks().forEach(t=>t.stop());error('Microphone unavailable. Allow microphone access in your browser or upload a file.')}
+ finally{$('rec').disabled=false}
+}
+function recordLock(b){document.querySelectorAll('button:not(#rec)').forEach(el=>el.disabled=b)}
+function count(){let s=$('script').value;$('count').textContent=s.length+' / 2,000'+(s.trim()?' · ~'+Math.ceil(s.trim().split(/\s+/).length/2.5/$('speed').value)+'s':'');$('rate').textContent=Number($('speed').value).toFixed(2)+'×'}
+$('script').oninput=$('speed').oninput=count;count()
+$('example').onclick=()=>{if(!$('script').value||confirm('Replace the current script?')){$('script').value='Welcome to the studio. What started as a simple idea is finally ready to share with the world.';count()}}
+$('pause').onclick=()=>{let t=$('script');if(t.value.length<1993)t.setRangeText(' [pause] ',t.selectionStart,t.selectionEnd,'end');t.focus();count()}
+
+async function post(op,fields){
+ let f=new FormData();for(let [k,v] of Object.entries(fields))f.append(k,v)
+ let r=await fetch('/'+op,{method:'POST',headers:{'X-Sona':'studio'},body:f})
+ if(!r.headers.get('content-type')?.includes('json'))throw Error('Check the cloud service and file size.')
+ let obj=await r.json();if(!r.ok)throw Error(obj.error);return obj
+}
+async function run(op,fields){
+ if(busy)return
+ busy=true;$('msg').textContent=''
+ document.querySelectorAll('button,textarea,input,select').forEach(e=>e.disabled=true)
+ show('progress',true);$('progress').textContent='Preparing audio…'
+ let poll=setInterval(async()=>{try{let s=await (await fetch('/progress')).json();if(s)$('progress').textContent=s}catch{}},600)
+ let obj
+ try{obj=await post(op,fields)}
+ catch(e){error(e.message)}
+ finally{busy=false;clearInterval(poll);show('progress',false);document.querySelectorAll('button,textarea,input,select').forEach(e=>e.disabled=false)}
+ if(obj){
+ await load()
+ if(obj.reused){
+ const el=data.find(x=>x.id===obj.id)
+ data=[el,...data.filter(x=>x.id!==obj.id)];render()
+ $('progress').textContent='Ready instantly · reused your saved take';show('progress',true)
+ }
+ if(op=='voice')selectVoice(obj.id)
+ else $('list').scrollIntoView({block:'nearest',behavior:'smooth'})
+ }
+}
+$('clone').onclick=()=>run('voice',{clip,name:$('name').value,consent:$('consent').checked?'yes':'no'})
+$('generate').onclick=()=>{
+ if(mode!='selected')return error(mode=='review'?'Create this voice first.':'Upload a clip, record yourself, or choose a saved voice first.')
+ if(!$('script').value.trim()){$('script').focus();return error('Add your script before generating speech.')}
+ run('take',{id:active,script:$('script').value,speed:$('speed').value})
+}
+function navigate(p){
+ page=p;let studio=p=='Studio'
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.page==p))
+ document.querySelector('h1').textContent=studio?'Voice studio':p
+ $('subtitle').textContent=studio?'Clone your voice and turn text into speech.':p=='Voices'?'Preview and manage your saved voice profiles.':'Listen, download, or reuse your scripts.'
+ show('studio',studio);$('heading').textContent=studio?'Recent generations':p=='Voices'?'Saved voices':'All generations'
+ $('all').innerHTML=studio?'View all '+icon('arrow'):'Back to studio'
+ render();window.scrollTo(0,0)
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>navigate(b.dataset.page))
+$('saved').onclick=()=>navigate('Voices')
+$('all').onclick=()=>navigate(page=='Studio'?'History':'Studio')
+async function load(){
+ data=await (await fetch('/list')).json()
+ let voices=data.filter(x=>x.kind=='voice')
+ $('voices').replaceChildren(...voices.map(x=>new Option(x.name,x.id)))
+ if(voices.some(x=>x.id==active))$('voices').value=active
+ else if(mode=='selected')panel('upload')
+ render()
+}
+function render(){
+ let voice=page=='Voices',items=data.filter(x=>x.kind==(voice?'voice':'take')),list=$('list')
+ list.replaceChildren()
+ if(!items.length){list.innerHTML='<div class="empty">'+icon(voice?'mic':'wave')+(voice?'Record or upload a voice in the studio to save it here.':'Your generated audio will appear here.')+'</div>';return}
+ for(let x of items.slice(0,page=='Studio'?3:undefined)){
+ let el=document.createElement('div');el.className='item'
+ let base='/audio/'+x.id
+ el.innerHTML='<div class="info"><b></b><small></small></div><audio controls preload="metadata" src="'+base+'.wav"></audio><div class="row"><button class="accent">'+(voice?'Use voice':'Reuse')+'</button>'+(voice?'':'<a download href="'+base+'.wav">WAV</a><a download href="'+base+'.mp3">MP3</a>')+'<button aria-label="Delete" title="Delete">'+icon('trash')+'</button></div>'
+ el.querySelector('b').textContent=x.script||x.name
+ el.querySelector('small').textContent=(voice?'':x.name+' · '+x.speed+'× · ')+new Date(x.date).toLocaleString()
+ el.querySelector('button').onclick=()=>{
+ if(!voice){$('script').value=x.script;$('speed').value=x.speed;count()}
+ navigate('Studio')
+ let id=voice?x.id:x.voice
+ if(data.some(y=>y.id==id))selectVoice(id)
+ else{panel('upload');error('This voice was deleted. Choose a new voice for the script.')}
+ }
+ el.querySelector('button:last-child').onclick=async()=>{
+ if(!confirm(voice?'Delete this voice profile and reference clip? Generated audio will remain.':'Delete this generation and both audio files?'))return
+ try{await post('delete',{id:x.id});await load()}catch(e){alert(e.message)}}
+ list.append(el)
+ }
+}
+document.addEventListener('play',e=>document.querySelectorAll('audio').forEach(a=>{if(a!==e.target)a.pause()}),true)
+async function start(){
+ try{await load();if($('voices').value)selectVoice($('voices').value)}
+ catch{if(!$('auth').open)$('auth').showModal()}
+}
+$('auth').oncancel=e=>e.preventDefault()
+$('login').onsubmit=async e=>{
+ e.preventDefault()
+ try{await post('login',{secret:$('secret').value});$('secret').value='';$('auth').close();await start()}
+ catch(err){$('issue').textContent=err.message}
+}
+$('manage').onclick=async()=>{
+ $('keys').showModal()
+ $('apiVoice').replaceChildren(...data.filter(x=>x.kind=='voice').map(x=>new Option(x.name+' · '+x.id,x.id)))
+ if(active)$('apiVoice').value=active
+ $('apiVoice').onchange()
+ await keylist()
+}
+$('apiVoice').onchange=()=>{
+ $('snippet').textContent='curl '+location.origin+'/v1/speech '+String.fromCharCode(92,10)+'  -H "Authorization: Bearer $SONA_API_KEY" '+String.fromCharCode(92,10)+'  -H "Content-Type: application/json" '+String.fromCharCode(92,10)+'  -d '+String.fromCharCode(39)+JSON.stringify({voice_id:$('apiVoice').value||'CREATE_A_VOICE_FIRST',text:'Welcome to Sona.',format:'wav'})+String.fromCharCode(39)+' '+String.fromCharCode(92,10)+'  -o speech.wav'
+}
+async function keylist(){
+ let res=await fetch('/keys')
+ if(!res.ok){location.reload();return}
+ $('keylist').replaceChildren()
+ for(let item of await res.json()){
+ let el=document.createElement('div');el.className='row space'
+ let b=document.createElement('button');b.textContent='Revoke'
+ b.onclick=async()=>{if(confirm('Revoke this key immediately?')){await post('revoke',{id:item.id});$('token').value='';show('reveal',false);await keylist()}}
+ el.append(item.name+' · •••'+item.suffix);if(item.id!='bootstrap')el.append(b);$('keylist').append(el)
+ }
+}
+$('newkey').onsubmit=async e=>{
+ e.preventDefault()
+ try{let obj=await post('newkey',{name:$('keyname').value});$('token').value=obj.token;show('reveal',true);$('keyname').value='';await keylist()}
+ catch(err){$('keymsg').textContent=err.message}
+}
+async function copy(s){try{await navigator.clipboard.writeText(s);$('keymsg').textContent='Copied'}catch{$('keymsg').textContent='Select the text and copy manually.'}}
+$('copy').onclick=()=>copy($('token').value)
+$('copycode').onclick=()=>copy($('snippet').textContent)
+$('done').onclick=()=>$('keys').close()
+$('keys').onclose=()=>{$('token').value='';show('reveal',false);$('keymsg').textContent=''}
+$('signout').onclick=async()=>{await post('logout',{});location.reload()}
+start()
+</script></body></html>
+

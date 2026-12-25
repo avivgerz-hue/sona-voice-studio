@@ -40,8 +40,8 @@ function draw(){
 }
 draw();window.onresize=draw
 
-$('host').value=localStorage.getItem('sonaHost')||''
-$('status').textContent=$('host').value?'Saved on this browser. Verify the hostname before signing in.':'No Space connected. Never enter a password here.'
+$('host').value=localStorage.getItem('sonaHost')||'avivking10-sona-voice-studio.hf.space'
+$('status').textContent=$('host').value?'Sign in with the password in your private access file.':'No Space connected. Never enter a password here.'
 $('connect').onsubmit=e=>{e.preventDefault();const host=$('host').value.toLowerCase();if(!/^[a-z0-9-]+\.hf\.space$/.test(host))return;localStorage.setItem('sonaHost',host);location.assign('https://'+host+'/')}
 $('generate').onclick=()=>{
  const secret=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('')
@@ -50,3 +50,4 @@ $('generate').onclick=()=>{
  $('result').textContent='New credentials generated. Keep the download private.'
 }
 </script></html>
+

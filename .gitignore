@@ -1,0 +1,11 @@
+*
+!/.gitignore
+!/app.py
+!/requirements.txt
+!/packages.txt
+!/index.html
+!/server.py
+!/test_server.py
+!/README.md
+!/docs/
+!/docs/index.html
