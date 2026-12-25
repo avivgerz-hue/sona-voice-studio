@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sona · Voice studio</title>
+<meta name="referrer" content="no-referrer">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d0f13;color:#f5f6fa;font:16px/1.6 system-ui,sans-serif}
+main,header{width:min(960px,91%);margin:auto}header{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid #2a2e36}
+b{font-size:26px;letter-spacing:-1.1px}svg{vertical-align:middle;margin-right:10px}a{color:#78f3d0;text-decoration:none}
+h1{font-size:clamp(42px,8vw,82px);letter-spacing:-.06em;line-height:1;margin:0}
+p,small{color:#b4bdcb}section{display:flex;position:relative;align-items:center;padding:65px 0;isolation:isolate}canvas{position:absolute;right:0;width:54%;height:100%;z-index:-1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}article{padding:26px;background:#16191f;border:1px solid #2a2e36;border-radius:20px;min-width:0}h2{font-size:22px;margin:0;letter-spacing:-.6px}
+button,input,.button{font:inherit;border:0;border-radius:10px;display:block;width:100%;padding:13px 15px}
+button,.button{background:#78f3d0;color:#09221e;font-weight:650;cursor:pointer;text-align:center}button:hover,.button:hover{background:#adffe8}
+input{margin:14px 0;color:white;background:#0d0f13;border:1px solid #343943}small{display:block;margin:14px 0 0;font-size:13px}
+footer{padding:30px 0 60px}output{color:#78f3d0;display:block;overflow-wrap:anywhere}code{color:#78f3d0}
+@media(max-width:720px){.grid{grid-template-columns:1fr}section{padding:44px 0}canvas{width:42%;opacity:.5}section p{max-width:68%}}
+</style>
+<header><b><svg width="35" height="35" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12M10 3v18m4-14v10m4-12v14m4-10v6" stroke="#78f3d0" stroke-linecap="round" stroke-width="2.6"/></svg>Sona</b><a href="https://github.com/avivgerz-hue/sona-voice-studio">View on GitHub ↗</a></header>
+<main><section><canvas id="ribbon"></canvas><div><h1>Voice studio</h1><p>Connect your cloud studio and set up API access.</p></div></section>
+<div class="grid"><article><h2>Open your studio</h2><p>Enter the public hostname of your running Hugging Face Space. Sign in on the Space itself.</p>
+<form id="connect"><input id="host" type="text" required pattern="[a-zA-Z0-9\-]+\.hf\.space" placeholder="your-studio.hf.space" aria-label="Space hostname"><button>Open studio ↗</button></form>
+<small id="status"></small><small><a href="https://github.com/avivgerz-hue/sona-voice-studio#setup">Set up a free Space →</a></small></article>
+<article><h2>API keys</h2><p>Generate a new owner password and first API key for a new studio. If you already have an access file, use that instead.</p>
+<button id="generate">Download new access file</button><output id="result" role="status"></output>
+<small>Generated in this browser. Nothing is uploaded. The values only work after you add them as Space secrets. Manage additional keys in the studio.</small></article></div>
+<footer><small>GitHub Pages hosts this setup page. Audio generation runs on your connected Space and is subject to free GPU availability.</small></footer></main>
+<script>
+const $=s=>document.getElementById(s)
+function draw(){
+ const c=$('ribbon'),w=c.width=c.clientWidth*2,h=c.height=c.clientHeight*2,g=c.getContext('2d')
+ let grad=g.createLinearGradient(0,0,w,0)
+ ;['#50e5ff00','#55c4ff','#827bff','#52e5ff','#76ffcc','#74edff00'].forEach((col,i)=>grad.addColorStop(i/5,col))
+ g.strokeStyle=grad
+ for(let j=0;j<90;j++){
+ let t=j/89;g.beginPath();g.globalAlpha=.22+.24*Math.pow(Math.cos(t*Math.PI*3),8);g.lineWidth=1.35
+ for(let x=0;x<=w;x+=2){
+ let u=x/w,b=(p,d)=>Math.exp(-(((u-p)/d)**2))
+ let y=h*(.5+(.08*b(.22,.12)+.345*b(.53,.19)+.2*b(.78,.12))*Math.sin(u*23-1.6+t*(2.5+1.6*Math.cos(u*11)))*(.7+.3*Math.cos(t*6.28))+.065*Math.sin(u*13+t*5)*Math.sin(u*3.14))
+ g.lineTo(x,y)}
+ g.stroke()}
+}
+draw();window.onresize=draw
+
+$('host').value=localStorage.getItem('sonaHost')||''
+$('status').textContent=$('host').value?'Saved on this browser. Verify the hostname before signing in.':'No Space connected. Never enter a password here.'
+$('connect').onsubmit=e=>{e.preventDefault();const host=$('host').value.toLowerCase();if(!/^[a-z0-9-]+\.hf\.space$/.test(host))return;localStorage.setItem('sonaHost',host);location.assign('https://'+host+'/')}
+$('generate').onclick=()=>{
+ const secret=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('')
+ const file=new Blob(['SONA_OWNER='+secret()+'\nSONA_FIRST_KEY=sona_'+secret()+'\n'],{type:'text/plain'})
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='Sona-private-access.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ $('result').textContent='New credentials generated. Keep the download private.'
+}
+</script></html>
