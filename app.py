@@ -2,14 +2,26 @@
 import os
 import tempfile
 import io
-import gradio as gr
 import spaces
+import gradio as gr
 import numpy as np
 import soundfile as sf
 import torch
 from fastapi import FastAPI
 from starlette.middleware.wsgi import WSGIMiddleware
 import uvicorn
+import sys, hashlib, zipfile, urllib.request
+# ZeroGPU provides PyTorch 2.10. Chatterbox pins an older torch on Python 3.10.
+# Install the pure-Python wheel separately with all dependencies in requirements.txt.
+wheel="https://files.pythonhosted.org/packages/54/37/11a7f06983bfd5ebba71eb2caa6660941b17b31f3c49d4a5fe9e1e804d31/chatterbox_tts-0.1.7-py3-none-any.whl"
+with urllib.request.urlopen(wheel, timeout=40) as download:
+    payload=download.read()
+if hashlib.sha256(payload).hexdigest()!="83782500e3ad4e7c919132e9d7eb8755f29f57c5bde5ec48c655ca23a4eb113c":
+    raise RuntimeError("Unexpected Chatterbox package")
+package_dir=tempfile.mkdtemp(prefix="model-")
+with zipfile.ZipFile(io.BytesIO(payload)) as package:
+    package.extractall(package_dir)
+sys.path.insert(0,package_dir)
 from chatterbox.tts_turbo import ChatterboxTurboTTS
 from server import create_app
 
