@@ -15,13 +15,13 @@ footer{padding:30px 0 60px}output{color:#78f3d0;display:block;overflow-wrap:anyw
 @media(max-width:720px){.grid{grid-template-columns:1fr}section{padding:44px 0}canvas{width:42%;opacity:.5}section p{max-width:68%}}
 </style>
 <header><b><svg width="35" height="35" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12M10 3v18m4-14v10m4-12v14m4-10v6" stroke="#78f3d0" stroke-linecap="round" stroke-width="2.6"/></svg>Sona</b><a href="https://github.com/avivgerz-hue/sona-voice-studio">View on GitHub ↗</a></header>
-<main><section><canvas id="ribbon"></canvas><div><h1>Voice studio</h1><p>Connect your cloud studio and set up API access.</p></div></section>
-<div class="grid"><article><h2>Open your studio</h2><p>Enter the public hostname of your running Hugging Face Space. Sign in on the Space itself.</p>
-<form id="connect"><input id="host" type="text" required pattern="[a-zA-Z0-9\-]+\.hf\.space" placeholder="your-studio.hf.space" aria-label="Space hostname"><button>Open studio ↗</button></form>
-<small id="status"></small><small><a href="https://github.com/avivgerz-hue/sona-voice-studio#setup">Set up a free Space →</a></small></article>
-<article><h2>API keys</h2><p>Generate a new owner password and first API key for a new studio. If you already have an access file, use that instead.</p>
-<button id="generate">Download new access file</button><output id="result" role="status"></output>
-<small>Generated in this browser. Nothing is uploaded. The values only work after you add them as Space secrets. Manage additional keys in the studio.</small></article></div>
+<main><section><canvas id="ribbon"></canvas><div><h1>Voice studio</h1><p>Record once. Turn your scripts into speech.</p></div></section>
+<div class="grid"><article><h2>Cloud studio</h2><p>Sign in with your owner password. Record a reading prompt or upload a clear voiceover to get started.</p>
+<a class="button" href="https://avivking10-sona-voice-studio.hf.space/">Open studio ↗</a>
+<small>Free shared GPU. Download your takes before the Space restarts.</small></article>
+<article><h2>API keys</h2><p>Open the studio and choose API keys in the top bar. Create a key for your backend and copy a request for your voice.</p>
+<button id="generate">Copy speech endpoint</button><output id="result" role="status"></output>
+<small>Keep keys private. Never include a key in browser code or a public repository.</small></article></div>
 <footer><small>GitHub Pages hosts this setup page. Audio generation runs on your connected Space and is subject to free GPU availability.</small></footer></main>
 <script>
 const $=s=>document.getElementById(s)
@@ -40,14 +40,10 @@ function draw(){
 }
 draw();window.onresize=draw
 
-$('host').value=localStorage.getItem('sonaHost')||'avivking10-sona-voice-studio.hf.space'
-$('status').textContent=$('host').value?'Sign in with the password in your private access file.':'No Space connected. Never enter a password here.'
-$('connect').onsubmit=e=>{e.preventDefault();const host=$('host').value.toLowerCase();if(!/^[a-z0-9-]+\.hf\.space$/.test(host))return;localStorage.setItem('sonaHost',host);location.assign('https://'+host+'/')}
-$('generate').onclick=()=>{
- const secret=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('')
- const file=new Blob(['SONA_OWNER='+secret()+'\nSONA_FIRST_KEY=sona_'+secret()+'\n'],{type:'text/plain'})
- const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='Sona-private-access.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
- $('result').textContent='New credentials generated. Keep the download private.'
+$('generate').onclick=async()=>{
+ const endpoint='https://avivking10-sona-voice-studio.hf.space/v1/speech'
+ $('result').textContent=endpoint
+ try{await navigator.clipboard.writeText(endpoint);$('generate').textContent='Endpoint copied'}catch{}
 }
 </script></html>
 
